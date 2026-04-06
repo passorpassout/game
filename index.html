@@ -47,7 +47,7 @@
         <h2 id="endMsg">遊戲結束</h2>
         <p>最終得分：<span id="finalScore" style="font-size: 40px; color: var(--primary);">0</span></p>
         <div style="width:90%; background:rgba(0,0,0,0.5); padding:15px; border-radius:15px; margin-top:20px; border:1px solid var(--primary);">
-            <div style="text-align:center; color:var(--primary); font-weight:bold; margin-bottom:10px;">拉茶過過過排行榜</div>
+            <div style="text-align:center; color:var(--primary); font-weight:bold; margin-bottom:10px;">拉茶過過過游戲記錄</div>
             <div id="rankContent"></div>
         </div>
         <button onclick="location.reload()" style="background:#555; margin-top:20px;" class="btn-main">再玩一局</button>
@@ -61,6 +61,7 @@
 </div>
 
 <script>
+    // --- 音頻與資源初始化 ---
     var sounds = {
         bgm: new Audio('bgm.mp3'),
         catch: new Audio('catch.mp3'),
@@ -100,8 +101,9 @@
         })(key);
     }
 
+    // --- 流程控制 ---
     document.getElementById('btnGoToName').addEventListener('click', function() {
-        sounds.bgm.play().catch(function(){});
+        sounds.bgm.play().catch(function(){}); // 點擊啟動音訊環境
         document.getElementById('introScreen').style.display = 'none';
         document.getElementById('nameScreen').style.display = 'flex';
     });
@@ -127,7 +129,7 @@
                 sounds.bgm.pause();
                 sounds.timeup.currentTime = 0;
                 sounds.timeup.play();
-                endGame("哇佬欸 你也太厲害討好組長了吧~");
+                endGame("哇佬欸 你也太會討好組長了吧~");
             }
         }, 1000);
         spawn();
@@ -153,7 +155,7 @@
             
             if(item.y > canvas.height - 150 && item.y < canvas.height - 50) {
                 if(item.type === 'monica') {
-                    // 精確 Monica 判定：僅中心區域觸發
+                    // 修正 Monica 精確判定：僅中心區域觸發
                     if(item.x + 55 > leaderX && item.x + 35 < leaderX + leaderW) isHit = true;
                 } else {
                     if(item.x + 75 > leaderX && item.x < leaderX + leaderW) isHit = true;
@@ -171,8 +173,10 @@
                 }
                 else if(item.type === 'monica') { 
                     score = 0; 
+                    // 音效強化：確保撞擊聲一定播放
                     sounds.bgm.pause();
-                    sounds.monica.currentTime = 0; // 重置時間點確保每次都有聲
+                    sounds.monica.pause();
+                    sounds.monica.currentTime = 0;
                     sounds.monica.play();
                     endGame("哈哈哈！Monica 打翻你所有的拉茶！"); 
                 }
@@ -180,17 +184,16 @@
             }
             if(item.y > canvas.height) items.splice(i, 1);
         }
+        
         teaLevel -= 0.3;
         if(teaLevel <= 0 && gameActive) {
             sounds.bgm.pause();
-            // 修改點：渴死且 0 分才出現特定文案
+            sounds.monica.currentTime = 0;
+            sounds.monica.play();
+            // 文案邏輯修正：渴死且 0 分才顯示特定句子
             if (score === 0) {
-                sounds.monica.currentTime = 0;
-                sounds.monica.play();
                 endGame("組長都渴死了！你在幹嘛？");
             } else {
-                sounds.monica.currentTime = 0;
-                sounds.monica.play();
                 endGame("組長渴死了！拉茶不夠喝啦！");
             }
         }
