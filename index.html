@@ -32,7 +32,7 @@
             <div class="rule-card"><img src="leader.png" class="rule-img"><div class="rule-text"><b>組長：左右滑動控制</b>限時 15 秒挑戰討好組長！</div></div>
             <div class="rule-card"><img src="teatarik.png" class="rule-img"><div class="rule-text"><b>美味拉茶</b>接到 +10 分！<br>補充組長的體力</div></div>
             <div class="rule-card"><img src="banana.png" class="rule-img"><div class="rule-text"><b>Banana</b>芭蕾旋轉跌<br>打翻拉茶 -5分！</div></div>
-            <div class="rule-card"><img src="monica.png" class="rule-img"><div class="rule-text"><b>Monica</b>超危險！<br>靠近她直接挑戰失敗</div></div>
+            <div class="rule-card"><img src="monica.png" class="rule-img"><div class="rule-text"><b>Monica</b>超危險！<br>接到她直接挑戰失敗</div></div>
         </div>
         <button id="btnGoToName" class="btn-main">開始挑戰</button>
     </div>
@@ -83,7 +83,6 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // --- 圖標再放大參數修正 ---
     var assets = {
         leader: { src: 'leader.png', w: 150, img: null },
         tea: { src: 'teatarik.png', w: 120, img: null },
@@ -128,7 +127,6 @@
             if(timeLeft <= 0) {
                 sounds.bgm.pause();
                 try { sounds.timeup.currentTime = 0; sounds.timeup.play(); } catch(e){}
-                // 15秒撐過：檢查分數
                 if (score === 0) endGame("組長都渴死了！你在幹嘛？");
                 else endGame("哇佬欸 你也太會討好組長了吧~");
             }
@@ -154,18 +152,17 @@
             var leaderW = assets.leader.w;
             var isHit = false;
             
-            // --- 核心修正：極致精確碰撞判定 ---
+            // --- 15% 極窄判定邏輯 ---
             if(item.y > canvas.height - 180 && item.y < canvas.height - 40) {
-                if(item.type === 'monica') {
-                    // Monica 判定區再度縮小：只有中心左右各留一點點區塊會輸
-                    var monicaHitBuffer = 45; 
-                    if(item.x + assets.monica.w - monicaHitBuffer > leaderX + 30 && 
-                       item.x + monicaHitBuffer < leaderX + leaderW - 30) {
-                        isHit = true;
-                    }
+                var itemMidX = item.x + (assets[item.type].w / 2);
+                var leaderMidX = leaderX + (leaderW / 2);
+
+                if(item.type === 'monica' || item.type === 'banana') {
+                    // 障礙物：距離縮小到 22 像素以內才算撞到 (約 15% 靈魂核心)
+                    if(Math.abs(itemMidX - leaderMidX) < 22) isHit = true;
                 } else {
-                    // 普通道具稍微寬鬆，好接
-                    if(item.x + 110 > leaderX && item.x < leaderX + leaderW - 10) isHit = true;
+                    // 拉茶：維持較寬判定 (75 像素)，方便玩家加分
+                    if(Math.abs(itemMidX - leaderMidX) < 75) isHit = true;
                 }
             }
 
