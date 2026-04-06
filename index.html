@@ -61,7 +61,6 @@
 </div>
 
 <script>
-    // --- 音頻定義 ---
     var sounds = {
         bgm: new Audio('bgm.mp3'),
         catch: new Audio('catch.mp3'),
@@ -69,7 +68,7 @@
         monica: new Audio('monica.mp3'),
         timeup: new Audio('timeup.mp3')
     };
-    sounds.bgm.loop = true; // 設定 BGM 循環播放
+    sounds.bgm.loop = true;
 
     var canvas = document.getElementById('gameCanvas');
     var ctx = canvas.getContext('2d');
@@ -102,7 +101,7 @@
     }
 
     document.getElementById('btnGoToName').addEventListener('click', function() {
-        sounds.bgm.play().catch(function(e){ console.log("BGM 待互動後播放"); }); // 嘗試播放 BGM
+        sounds.bgm.play().catch(function(){});
         document.getElementById('introScreen').style.display = 'none';
         document.getElementById('nameScreen').style.display = 'flex';
     });
@@ -113,7 +112,7 @@
         currentPlayer = n;
         document.getElementById('nameScreen').style.display = 'none';
         document.getElementById('gameHud').style.visibility = 'visible';
-        sounds.bgm.play(); // 確保進入遊戲時 BGM 在線
+        sounds.bgm.play();
         startGame();
     });
 
@@ -125,8 +124,9 @@
             timeLeft--;
             document.getElementById('timerBox').innerText = timeLeft;
             if(timeLeft <= 0) {
-                sounds.bgm.pause(); // 結束時暫停 BGM
-                sounds.timeup.play(); // 播放成功音效
+                sounds.bgm.pause();
+                sounds.timeup.currentTime = 0;
+                sounds.timeup.play();
                 endGame("哇佬欸 你也太厲害討好組長了吧~");
             }
         }, 1000);
@@ -153,25 +153,27 @@
             
             if(item.y > canvas.height - 150 && item.y < canvas.height - 50) {
                 if(item.type === 'monica') {
-                    if(item.x + 60 > leaderX && item.x + 30 < leaderX + leaderW) isHit = true;
+                    // 精確 Monica 判定：僅中心區域觸發
+                    if(item.x + 55 > leaderX && item.x + 35 < leaderX + leaderW) isHit = true;
                 } else {
-                    if(item.x + 80 > leaderX && item.x < leaderX + leaderW) isHit = true;
+                    if(item.x + 75 > leaderX && item.x < leaderX + leaderW) isHit = true;
                 }
             }
 
             if(isHit) {
                 if(item.type === 'tea') { 
                     score += 10; teaLevel = Math.min(100, teaLevel + 25); 
-                    sounds.catch.cloneNode(true).play(); // 播放接到音效
+                    var s = sounds.catch.cloneNode(true); s.play();
                 }
                 else if(item.type === 'banana') { 
                     score = Math.max(0, score - 5); teaLevel /= 2; 
-                    sounds.banana.cloneNode(true).play(); // 播放香蕉音效
+                    var s = sounds.banana.cloneNode(true); s.play();
                 }
                 else if(item.type === 'monica') { 
                     score = 0; 
-                    sounds.bgm.pause(); // 撞到 Monica 時停掉 BGM
-                    sounds.monica.play(); // 播放 Monica 專屬失敗音
+                    sounds.bgm.pause();
+                    sounds.monica.currentTime = 0; // 重置時間點確保每次都有聲
+                    sounds.monica.play();
                     endGame("哈哈哈！Monica 打翻你所有的拉茶！"); 
                 }
                 items.splice(i, 1);
@@ -179,10 +181,18 @@
             if(item.y > canvas.height) items.splice(i, 1);
         }
         teaLevel -= 0.3;
-        if(teaLevel <= 0) {
-            sounds.bgm.pause(); // 渴死時停掉 BGM
-            sounds.monica.play(); // 使用 Monica 音效作為失敗反饋
-            endGame("組長都渴死了！你在幹嘛？");
+        if(teaLevel <= 0 && gameActive) {
+            sounds.bgm.pause();
+            // 修改點：渴死且 0 分才出現特定文案
+            if (score === 0) {
+                sounds.monica.currentTime = 0;
+                sounds.monica.play();
+                endGame("組長都渴死了！你在幹嘛？");
+            } else {
+                sounds.monica.currentTime = 0;
+                sounds.monica.play();
+                endGame("組長渴死了！拉茶不夠喝啦！");
+            }
         }
         document.getElementById('scoreBox').innerText = "得分: " + score;
     }
@@ -225,7 +235,6 @@
             return '<div class="rank-item"><span style="color:#f39c12; font-weight:bold;">' + (i+1) + '. ' + x.name + '</span><span>' + x.score + '</span></div>';
         }).join('');
         document.getElementById('rankContent').innerHTML = html;
-        // 排行榜顯示後，如果需要重新開始，BGM 會由重整或重新開始按鈕觸發
     }
 
     function handleMove(e) {
