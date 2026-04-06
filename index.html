@@ -8,18 +8,19 @@
         :root { --primary: #f39c12; --danger: #e74c3c; --bg: #1a1a2e; }
         body { margin: 0; font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; touch-action: none; }
         #gameContainer { position: relative; width: 100vw; height: 100vh; max-width: 500px; background: #16213e; overflow: hidden; display: flex; flex-direction: column; }
-        .overlay { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; text-align: center; background: rgba(20, 20, 35, 0.98); overflow-y: auto; }
-        h1 { color: var(--primary); font-size: 28px; margin: 20px 0 10px; }
-        .instruction-list { width: 95%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        .rule-card { display: flex; align-items: center; background: rgba(255,255,255,0.08); padding: 12px; border-radius: 12px; border: 1px solid rgba(243,156,18,0.3); }
-        .rule-img { width: 120px; height: auto; margin-right: 15px; border-radius: 8px; flex-shrink: 0; background: #fff; }
-        .rule-text { text-align: left; font-size: 14px; flex-grow: 1; }
-        .rule-text b { color: var(--primary); font-size: 16px; display: block; }
-        input { padding: 15px; border-radius: 10px; border: 2px solid var(--primary); width: 85%; font-size: 18px; text-align: center; background: #1a1a2e; color: white; margin-bottom: 20px; }
-        .btn-main { background: var(--primary); border: none; padding: 15px 45px; color: #1a1a2e; font-weight: bold; border-radius: 50px; cursor: pointer; font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .hud { position: absolute; top: 15px; width: 100%; display: flex; justify-content: space-around; font-weight: bold; z-index: 10; font-size: 18px; pointer-events: none; visibility: hidden; }
+        .overlay { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 15px; text-align: center; background: rgba(20, 20, 35, 0.98); overflow-y: auto; }
+        h1 { color: var(--primary); font-size: 32px; margin: 20px 0 10px; }
+        .instruction-list { width: 98%; display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        .rule-card { display: flex; align-items: center; background: rgba(255,255,255,0.08); padding: 15px; border-radius: 15px; border: 1px solid rgba(243,156,18,0.4); }
+        .rule-img { width: 140px; height: auto; margin-right: 15px; border-radius: 10px; flex-shrink: 0; background: #fff; border: 2px solid #fff; }
+        .rule-text { text-align: left; font-size: 15px; flex-grow: 1; }
+        .rule-text b { color: var(--primary); font-size: 19px; display: block; margin-bottom: 4px; }
+        input { padding: 18px; border-radius: 12px; border: 2px solid var(--primary); width: 85%; font-size: 22px; text-align: center; background: #1a1a2e; color: white; margin-bottom: 25px; }
+        .btn-main { background: var(--primary); border: none; padding: 18px 60px; color: #1a1a2e; font-weight: bold; border-radius: 60px; cursor: pointer; font-size: 24px; box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
+        .hud { position: absolute; top: 15px; width: 100%; display: flex; justify-content: space-around; font-weight: bold; z-index: 10; font-size: 20px; pointer-events: none; visibility: hidden; }
+        #timerBox { color: var(--danger); font-size: 42px; }
         canvas { background: #0f3460; display: block; flex-grow: 1; }
-        .rank-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .rank-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 19px; }
     </style>
 </head>
 <body>
@@ -28,26 +29,26 @@
     <div id="introScreen" class="overlay">
         <h1>拉茶大作戰</h1>
         <div class="instruction-list">
-            <div class="rule-card"><img src="leader.png" class="rule-img"><div class="rule-text"><b>組長：左右滑動控制</b></div></div>
+            <div class="rule-card"><img src="leader.png" class="rule-img"><div class="rule-text"><b>組長：左右滑動控制</b>限時 15 秒挑戰討好組長！</div></div>
             <div class="rule-card"><img src="teatarik.png" class="rule-img"><div class="rule-text"><b>美味拉茶</b>接到 +10 分！<br>補充組長的體力</div></div>
             <div class="rule-card"><img src="banana.png" class="rule-img"><div class="rule-text"><b>Banana</b>芭蕾旋轉跌<br>打翻拉茶 -5分！</div></div>
-            <div class="rule-card"><img src="monica.png" class="rule-img"><div class="rule-text"><b>Monica</b>超危險！<br>接到直接挑戰失敗</div></div>
+            <div class="rule-card"><img src="monica.png" class="rule-img"><div class="rule-text"><b>Monica</b>超危險！<br>靠近她直接挑戰失敗</div></div>
         </div>
         <button id="btnGoToName" class="btn-main">開始挑戰</button>
     </div>
 
     <div id="nameScreen" class="overlay" style="display: none;">
         <h1>拉茶大作戰</h1>
-        <div style="margin: 60px 0 20px;">請輸入您的大名</div>
+        <div style="margin: 60px 0 20px; font-size: 20px;">請輸入您的大名</div>
         <input type="text" id="playerName" placeholder="您的名字" maxlength="8">
         <button id="btnStartGame" class="btn-main">正式開戰</button>
     </div>
 
     <div id="endScreen" class="overlay" style="display: none;">
         <h2 id="endMsg">遊戲結束</h2>
-        <p>最終得分：<span id="finalScore" style="font-size: 40px; color: var(--primary);">0</span></p>
+        <p>最終得分：<span id="finalScore" style="font-size: 55px; color: var(--primary);">0</span></p>
         <div style="width:90%; background:rgba(0,0,0,0.5); padding:15px; border-radius:15px; margin-top:20px; border:1px solid var(--primary);">
-            <div style="text-align:center; color:var(--primary); font-weight:bold; margin-bottom:10px;">拉茶過過過游戲記錄</div>
+            <div style="text-align:center; color:var(--primary); font-weight:bold; margin-bottom:10px; font-size:22px;">拉茶過過過游戲記錄</div>
             <div id="rankContent"></div>
         </div>
         <button onclick="location.reload()" style="background:#555; margin-top:20px;" class="btn-main">再玩一局</button>
@@ -61,7 +62,6 @@
 </div>
 
 <script>
-    // --- 音頻與資源初始化 ---
     var sounds = {
         bgm: new Audio('bgm.mp3'),
         catch: new Audio('catch.mp3'),
@@ -83,11 +83,12 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // --- 圖標再放大參數修正 ---
     var assets = {
-        leader: { src: 'leader.png', w: 100, img: null },
-        tea: { src: 'teatarik.png', w: 80, img: null },
-        banana: { src: 'banana.png', w: 75, img: null },
-        monica: { src: 'monica.png', w: 90, img: null }
+        leader: { src: 'leader.png', w: 150, img: null },
+        tea: { src: 'teatarik.png', w: 120, img: null },
+        banana: { src: 'banana.png', w: 120, img: null },
+        monica: { src: 'monica.png', w: 110, img: null }
     };
 
     for (var key in assets) {
@@ -101,9 +102,8 @@
         })(key);
     }
 
-    // --- 流程控制 ---
     document.getElementById('btnGoToName').addEventListener('click', function() {
-        sounds.bgm.play().catch(function(){}); // 點擊啟動音訊環境
+        try { sounds.bgm.play().catch(function(){}); } catch(e){}
         document.getElementById('introScreen').style.display = 'none';
         document.getElementById('nameScreen').style.display = 'flex';
     });
@@ -114,12 +114,12 @@
         currentPlayer = n;
         document.getElementById('nameScreen').style.display = 'none';
         document.getElementById('gameHud').style.visibility = 'visible';
-        sounds.bgm.play();
+        try { sounds.bgm.play().catch(function(){}); } catch(e){}
         startGame();
     });
 
     function startGame() {
-        gameActive = true;
+        gameActive = true; 
         score = 0; timeLeft = 15; items = []; teaLevel = 100;
         var clock = setInterval(function() {
             if(!gameActive) { clearInterval(clock); return; }
@@ -127,9 +127,10 @@
             document.getElementById('timerBox').innerText = timeLeft;
             if(timeLeft <= 0) {
                 sounds.bgm.pause();
-                sounds.timeup.currentTime = 0;
-                sounds.timeup.play();
-                endGame("哇佬欸 你也太會討好組長了吧~");
+                try { sounds.timeup.currentTime = 0; sounds.timeup.play(); } catch(e){}
+                // 15秒撐過：檢查分數
+                if (score === 0) endGame("組長都渴死了！你在幹嘛？");
+                else endGame("哇佬欸 你也太會討好組長了吧~");
             }
         }, 1000);
         spawn();
@@ -140,9 +141,9 @@
         if(!gameActive) return;
         var types = ['tea', 'tea', 'banana', 'monica'];
         var type = types[Math.floor(Math.random() * types.length)];
-        var speed = 4 + ((15 - timeLeft) / 15 * 8); 
-        items.push({ x: Math.random() * (canvas.width - 80), y: -100, type: type, speed: speed });
-        setTimeout(spawn, Math.max(160, 500 - ((15 - timeLeft) * 30)));
+        var speed = 4.5 + ((15 - timeLeft) / 15 * 8); 
+        items.push({ x: Math.random() * (canvas.width - 120), y: -140, type: type, speed: speed });
+        setTimeout(spawn, Math.max(160, 500 - ((15 - timeLeft) * 35)));
     }
 
     function update() {
@@ -153,49 +154,45 @@
             var leaderW = assets.leader.w;
             var isHit = false;
             
-            if(item.y > canvas.height - 150 && item.y < canvas.height - 50) {
+            // --- 核心修正：極致精確碰撞判定 ---
+            if(item.y > canvas.height - 180 && item.y < canvas.height - 40) {
                 if(item.type === 'monica') {
-                    // 修正 Monica 精確判定：僅中心區域觸發
-                    if(item.x + 55 > leaderX && item.x + 35 < leaderX + leaderW) isHit = true;
+                    // Monica 判定區再度縮小：只有中心左右各留一點點區塊會輸
+                    var monicaHitBuffer = 45; 
+                    if(item.x + assets.monica.w - monicaHitBuffer > leaderX + 30 && 
+                       item.x + monicaHitBuffer < leaderX + leaderW - 30) {
+                        isHit = true;
+                    }
                 } else {
-                    if(item.x + 75 > leaderX && item.x < leaderX + leaderW) isHit = true;
+                    // 普通道具稍微寬鬆，好接
+                    if(item.x + 110 > leaderX && item.x < leaderX + leaderW - 10) isHit = true;
                 }
             }
 
             if(isHit) {
                 if(item.type === 'tea') { 
                     score += 10; teaLevel = Math.min(100, teaLevel + 25); 
-                    var s = sounds.catch.cloneNode(true); s.play();
-                }
-                else if(item.type === 'banana') { 
+                    try { var s = sounds.catch.cloneNode(true); s.play(); } catch(e){}
+                } else if(item.type === 'banana') { 
                     score = Math.max(0, score - 5); teaLevel /= 2; 
-                    var s = sounds.banana.cloneNode(true); s.play();
-                }
-                else if(item.type === 'monica') { 
+                    try { var s = sounds.banana.cloneNode(true); s.play(); } catch(e){}
+                } else if(item.type === 'monica') { 
                     score = 0; 
-                    // 音效強化：確保撞擊聲一定播放
                     sounds.bgm.pause();
-                    sounds.monica.pause();
-                    sounds.monica.currentTime = 0;
-                    sounds.monica.play();
-                    endGame("哈哈哈！Monica 打翻你所有的拉茶！"); 
+                    try { sounds.monica.currentTime = 0; sounds.monica.play(); } catch(e){}
+                    endGame("哈哈哈 Monica打翻你全部拉茶！"); 
+                    return; 
                 }
                 items.splice(i, 1);
             }
             if(item.y > canvas.height) items.splice(i, 1);
         }
         
-        teaLevel -= 0.3;
+        teaLevel -= 0.35;
         if(teaLevel <= 0 && gameActive) {
             sounds.bgm.pause();
-            sounds.monica.currentTime = 0;
-            sounds.monica.play();
-            // 文案邏輯修正：渴死且 0 分才顯示特定句子
-            if (score === 0) {
-                endGame("組長都渴死了！你在幹嘛？");
-            } else {
-                endGame("組長渴死了！拉茶不夠喝啦！");
-            }
+            try { sounds.monica.currentTime = 0; sounds.monica.play(); } catch(e){}
+            endGame("組長渴死了！拉茶不夠喝啦！");
         }
         document.getElementById('scoreBox').innerText = "得分: " + score;
     }
@@ -203,20 +200,21 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         if(assets.leader.img) {
-            ctx.drawImage(assets.leader.img, leaderX, canvas.height - 140, assets.leader.w, assets.leader.h);
+            ctx.drawImage(assets.leader.img, leaderX, canvas.height - 160, assets.leader.w, assets.leader.h);
         }
         for (var i = 0; i < items.length; i++) {
             var it = items[i];
             var a = assets[it.type];
             if(a.img) ctx.drawImage(a.img, it.x, it.y, a.w, a.h);
-            else { ctx.font="40px Arial"; ctx.fillText("🍵", it.x, it.y); }
+            else { ctx.font="50px Arial"; ctx.fillText("🍵", it.x, it.y); }
         }
-        ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fillRect(20, 50, canvas.width - 40, 8);
+        ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fillRect(20, 55, canvas.width - 40, 10);
         ctx.fillStyle = teaLevel > 30 ? "#f39c12" : "#e74c3c";
-        ctx.fillRect(20, 50, (teaLevel/100) * (canvas.width - 40), 8);
+        ctx.fillRect(20, 55, (teaLevel/100) * (canvas.width - 40), 10);
     }
 
     function endGame(msg) {
+        if(!gameActive) return;
         gameActive = false;
         document.getElementById('endScreen').style.display = 'flex';
         document.getElementById('endMsg').innerText = msg;
